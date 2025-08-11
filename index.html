@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shirinliklar Do‘koni</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body {
+      background-color: #fff8f0;
+    }
+    .card {
+      border: none;
+      border-radius: 15px;
+      overflow: hidden;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+      transition: transform 0.2s;
+    }
+    .card:hover {
+      transform: translateY(-5px);
+    }
+    .card img {
+      height: 200px;
+      object-fit: cover;
+    }
+    .navbar-brand {
+      font-weight: bold;
+      font-size: 1.4rem;
+    }
+    .cart-count {
+      background: red;
+      color: white;
+      font-size: 0.8rem;
+      padding: 2px 6px;
+      border-radius: 50%;
+      position: absolute;
+      top: 0;
+      right: -10px;
+    }
+  </style>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top">
+  <div class="container">
+    <a class="navbar-brand" href="#" onclick="loadHome()">Shirinliklar</a>
+    <div>
+      <button class="btn btn-outline-light position-relative" onclick="showCart()">
+        🛒 Savat
+        <span id="cartCount" class="cart-count">0</span>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<!-- Carousel -->
+<div id="carouselContainer"></div>
+
+<!-- Main Content -->
+<div class="container my-5" id="mainContent"></div>
+
+<!-- Toast -->
+<div class="position-fixed bottom-0 end-0 p-3" style="z-index: 11">
+  <div id="cartToast" class="toast bg-success text-white" role="alert">
+    <div class="toast-body">Savatga qo‘shildi!</div>
+  </div>
+</div>
+
+<script>
+const products = [
+  { name: "Napoleon", img: "https://avatars.mds.yandex.net/i?id=b7f972b04aedb0f68b6231507d18021a2a22c4e7-5221472-images-thumbs&n=13" },
+  { name: "Medovik", img: "https://avatars.mds.yandex.net/i?id=f922025938ff8cf9854448e4a18e756bb7539593-4231950-images-thumbs&n=13" },
+  { name: "Chak-Chak", img: "https://avatars.mds.yandex.net/i?id=3a12e83a398dcb8f83cf32b5655f6b4cd5922f62-5854625-images-thumbs&n=13" },
+  { name: "Shirin Somsa", img: "https://avatars.mds.yandex.net/i?id=e73d22209c8d6ec72479b9370d02fe4b58208f6b-3530654-images-thumbs&n=13" },
+  { name: "Pahlava", img: "https://avatars.mds.yandex.net/i?id=ec834810fc20cd2edd2511f7a96bde479533f3c9-5023133-images-thumbs&n=13" },
+  { name: "Qaymoqli Tort", img: "https://i.pinimg.com/originals/aa/f0/5d/aaf05dda0654e1ae9f1f76e7b3ac113a.jpg" },
+  { name: "Asalli Pirog", img: "https://i.ytimg.com/vi/vsYK87UnHkw/maxresdefault.jpg" },
+  { name: "Beze", img: "https://avatars.mds.yandex.net/i?id=e6bc20e50423b3f8f574de051688fb955c167774-5667262-images-thumbs&n=13" },
+  { name: "Shirin Quymoq", img: "https://i.pinimg.com/originals/5b/af/6d/5baf6d5a199c88caae705e88cd451a6a.jpg" },
+  { name: "Qurutchoy Shirinligi", img: "https://avatars.mds.yandex.net/i?id=3a2819596bcecf372fd81e74228a11eb4d04813d-4291359-images-thumbs&n=13" },
+  { name: "Shokoladli Kek", img: "https://avatars.mds.yandex.net/i?id=e50ca0b9a88ba898b27c99b0d2a336a2892e2873-4298658-images-thumbs&n=13" },
+  { name: "Tvorogli Pirog", img: "https://avatars.mds.yandex.net/i?id=b88a3822ff05a55f8f113035fb33c9e901e20a6a-3129389-images-thumbs&n=13" },
+  { name: "Biskvit", img: "https://avatars.mds.yandex.net/i?id=92dec785469fd2d92285dc1f7b2f9245866fb8c4-12502489-images-thumbs&n=13" },
+  { name: "Keks", img: "https://avatars.mds.yandex.net/i?id=d8f4487eb3d930dc41bd8f8ac919bf1089efb96d-16469138-images-thumbs&n=13" },
+  { name: "Meringue", img: "https://avatars.mds.yandex.net/i?id=58f320ca4f5dff7b00a45916059d0f7b470aa390-8918938-images-thumbs&n=13" },
+  { name: "Shirin Non", img: "https://avatars.mds.yandex.net/i?id=5382e2362d829bc56feac473bea795d9d64b8c6f-12569441-images-thumbs&n=13" },
+  { name: "Vanilli Pirog", img: "https://i.pinimg.com/originals/69/5f/49/695f495a9d46939521107f96c1f8f037.jpg" },
+  { name: "Qaymoqli Beze", img: "https://avatars.mds.yandex.net/i?id=6341159389e705ecfb46136ae7701f506df33e15-4599039-images-thumbs&n=13" },
+  { name: "Shirin Kulcha", img: "https://avatars.mds.yandex.net/i?id=84f83e862fe2c6f910a5fd6e837bdb8ab3893f7a-12604903-images-thumbs&n=13" },
+  { name: "Karamelli Tort", img: "https://avatars.mds.yandex.net/i?id=b0ca7c36a775af8861cc60d29a3f0e90400e712d-12646988-images-thumbs&n=13" }
+];
+
+let cart = [];
+
+function loadCarousel() {
+  document.getElementById("carouselContainer").innerHTML = `
+    <div id="sweetCarousel" class="carousel slide" data-bs-ride="carousel">
+      <div class="carousel-inner">
+        <div class="carousel-item active">
+          <img src="https://avatars.mds.yandex.net/i?id=fb6c9296de11029d4d7e9d6ac6b125b368dba6b1-5222496-images-thumbs&n=13" class="d-block w-100">
+          <div class="carousel-caption bg-dark bg-opacity-50 rounded">
+            <h3>Yangi pishirilgan shirinliklar</h3>
+            <p>Bugun siz uchun eng mazali taomlar!</p>
+          </div>
+        </div>
+        <div class="carousel-item">
+          <img src="https://avatars.mds.yandex.net/i?id=a76113b828d76b3c6c7ac35a86f5d68f2a353de9-12421557-images-thumbs&n=13" class="d-block w-100">
+          <div class="carousel-caption bg-dark bg-opacity-50 rounded">
+            <h3>Choyga qo‘shimcha</h3>
+            <p>Shirinlik bilan hayot yanada shirin!</p>
+          </div>
+        </div>
+        <div class="carousel-item">
+          <img src="https://sun9-21.userapi.com/impf/7z0fVC07hgLXjgP45OIp9Fgwqv2hDR0GZeCNJA/o8ZA15ZOvtM.jpg?size=1920x768&quality=95&crop=543,0,1377,550&sign=41a4999d1713c97b014926b860c7a10d&type=cover_group" class="d-block w-100">
+          <div class="carousel-caption bg-dark bg-opacity-50 rounded">
+            <h3>Shokoladli orzular</h3>
+            <p>Har luqmada quvonch</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function loadHome() {
+  loadCarousel();
+  const main = document.getElementById("mainContent");
+  main.innerHTML = `<div class="row" id="productList"></div>`;
+  const list = document.getElementById("productList");
+  products.forEach((p, i) => {
+    const price = 15000 + i * 500;
+    const col = document.createElement("div");
+    col.className = "col-md-4 mb-4";
+    col.innerHTML = `
+      <div class="card">
+        <img src="${p.img}" class="card-img-top">
+        <div class="card-body">
+          <h5>${p.name}</h5>
+          <p>${price.toLocaleString()} so'm</p>
+          <button class="btn btn-primary me-2" onclick="showDetail('${p.name}', ${price}, '${p.img}')">Batafsil</button>
+          <button class="btn btn-success" onclick="addToCart('${p.name}', ${price}, '${p.img}')">Savatga</button>
+        </div>
+      </div>
+    `;
+    list.appendChild(col);
+  });
+}
+
+function showDetail(name, price, img) {
+  document.getElementById("carouselContainer").innerHTML = "";
+  document.getElementById("mainContent").innerHTML = `
+    <div class="container my-5">
+      <button class="btn btn-secondary mb-3" onclick="loadHome()">⬅ Orqaga</button>
+      <div class="card">
+        <img src="${img}" class="card-img-top">
+        <div class="card-body">
+          <h3>${name}</h3>
+          <p>${price.toLocaleString()} so'm</p>
+          <p>Bu ${name} juda mazali, yangi mahsulotlardan tayyorlangan va choyingizga ajoyib qo‘shimcha bo‘ladi.</p>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function addToCart(name, price, img) {
+  cart.push({name, price, img});
+  document.getElementById('cartCount').innerText = cart.length;
+  const toast = new bootstrap.Toast(document.getElementById('cartToast'));
+  toast.show();
+}
+
+function showCart() {
+  document.getElementById("carouselContainer").innerHTML = "";
+  let total = cart.reduce((sum, item) => sum + item.price, 0);
+  document.getElementById("mainContent").innerHTML = `
+    <h3>Savat</h3>
+    ${cart.length === 0 ? "<p>Savat bo‘sh</p>" : `
+      <ul class="list-group mb-3">
+        ${cart.map((item, index) => `
+          <li class="list-group-item d-flex justify-content-between align-items-center">
+            <div>
+              <img src="${item.img}" class="me-2" style="width:60px; height:40px; object-fit:cover;">
+              ${item.name} - ${item.price.toLocaleString()} so'm
+            </div>
+            <button class="btn btn-danger btn-sm" onclick="removeFromCart(${index})">O‘chirish</button>
+          </li>
+        `).join('')}
+      </ul>
+      <h5>Jami: ${total.toLocaleString()} so'm</h5>
+      <h4 class="mt-4">Buyurtma berish</h4>
+      <form onsubmit="placeOrder(event)">
+        <input type="text" class="form-control mb-2" placeholder="Ismingiz" required>
+        <input type="tel" class="form-control mb-2" placeholder="Telefon raqam" required>
+        <textarea class="form-control mb-2" placeholder="Manzil" required></textarea>
+        <button class="btn btn-success">Buyurtma berish</button>
+      </form>
+    `}
+  `;
+}
+
+function removeFromCart(index) {
+  cart.splice(index, 1);
+  document.getElementById('cartCount').innerText = cart.length;
+  showCart();
+}
+
+function placeOrder(e) {
+  e.preventDefault();
+  alert("✅ Buyurtma qabul qilindi!");
+  cart = [];
+  document.getElementById('cartCount').innerText = 0;
+  loadHome();
+}
+
+// start page
+loadHome();
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
